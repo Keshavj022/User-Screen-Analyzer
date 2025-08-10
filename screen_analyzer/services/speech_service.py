@@ -221,14 +221,23 @@ class SpeechService:
     
     def _normalize_language_code(self, language_code: str) -> str:
         """Normalize language code for translation."""
+        # Handle extended language codes by taking the base language
+        base_language = language_code.split('-')[0].lower()
+        
+        # Direct mappings for common speech recognition language codes
         mapping = {
             'hi-IN': 'hi',
-            'en-US': 'en',
+            'en-US': 'en', 
             'ta-IN': 'ta',
             'te-IN': 'te',
             'bn-IN': 'bn'
         }
-        return mapping.get(language_code, language_code)
+        
+        # First try exact match, then use base language
+        if language_code in mapping:
+            return mapping[language_code]
+        else:
+            return base_language
     
     def _get_audio_duration(self, audio_path: Path) -> float:
         """Get audio file duration."""

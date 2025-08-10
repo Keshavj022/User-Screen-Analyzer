@@ -261,7 +261,7 @@ class MediaProcessor:
                 segment_data = audio_data[start_sample:end_sample]
                 
                 # Save segment
-                segment_path = Path(self.config.AUDIO_DIR) / f"segment_{start_time:04d}_{end_time:04d}.{self.config.AUDIO_ENCODING.lower()}"
+                segment_path = Path(self.config.AUDIO_DIR) / f"segment_{int(start_time):04d}_{int(end_time):04d}.{self.config.AUDIO_ENCODING.lower()}"
                 
                 # Write audio segment
                 sf.write(str(segment_path), segment_data, self.config.AUDIO_SAMPLE_RATE, format=self.config.AUDIO_ENCODING.upper())

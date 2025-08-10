@@ -8,6 +8,18 @@ import argparse
 from pathlib import Path
 from typing import Optional
 
+# Load environment variables early
+try:
+    from dotenv import load_dotenv
+    # Look for .env file in current directory
+    env_paths = [Path('.env'), Path.cwd() / '.env']
+    for env_path in env_paths:
+        if env_path.exists():
+            load_dotenv(env_path)
+            break
+except ImportError:
+    pass
+
 from screen_analyzer import ScreenAnalyzer, Config
 from screen_analyzer.utils.exceptions import ScreenAnalyzerError
 from screen_analyzer.utils.logger import logger

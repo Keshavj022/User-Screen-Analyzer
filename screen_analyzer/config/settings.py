@@ -7,6 +7,12 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional
 from pathlib import Path
 
+try:
+    from dotenv import load_dotenv
+    DOTENV_AVAILABLE = True
+except ImportError:
+    DOTENV_AVAILABLE = False
+
 
 @dataclass
 class Config:
@@ -46,10 +52,13 @@ class Config:
     
     # Processing limits
     MAX_VIDEO_DURATION: int = 7200  # 2 hours max
-    MAX_FILE_SIZE_MB: int = 500
+    MAX_FILE_SIZE_MB: int = 2048
     
     def __post_init__(self):
         """Initialize configuration after instantiation."""
+        # Load .env file if available
+        self._load_env_file()
+        
         if self.GOOGLE_APPLICATION_CREDENTIALS is None:
             self.GOOGLE_APPLICATION_CREDENTIALS = os.getenv('GOOGLE_APPLICATION_CREDENTIALS')
         
@@ -73,6 +82,24 @@ class Config:
         # Create output directories
         self._create_directories()
     
+    def _load_env_file(self):
+        """Load environment variables from .env file if available."""
+        if DOTENV_AVAILABLE:
+            # Look for .env file in current directory and parent directories
+            env_paths = [
+                Path('.env'),
+                Path(__file__).parent.parent.parent / '.env',  # Project root
+                Path.cwd() / '.env'
+            ]
+            
+            for env_path in env_paths:
+                if env_path.exists():
+                    load_dotenv(env_path)
+                    print(f"Loaded environment variables from: {env_path}")
+                    break
+        else:
+            print("Warning: python-dotenv not available. Please install it or set environment variables manually.")
+    
     def _create_directories(self):
         """Create necessary output directories."""
         directories = [self.OUTPUT_DIR, self.FRAMES_DIR, self.AUDIO_DIR]
@@ -82,20 +109,59 @@ class Config:
     def validate(self) -> bool:
         """Validate configuration settings."""
         if not self.GOOGLE_APPLICATION_CREDENTIALS:
-            raise ValueError("GOOGLE_APPLICATION_CREDENTIALS environment variable is required")
+            raise ValueError(
+                "GOOGLE_APPLICATION_CREDENTIALS environment variable is required.\n"
+                "Please either:\n"
+                "1. Set the environment variable: export GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json\n"
+                "2. Create a .env file with: GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json\n"
+                "3. Install python-dotenv: pip install python-dotenv"
+            )
         
         if not self.GOOGLE_PROJECT_ID:
-            raise ValueError("GOOGLE_PROJECT_ID environment variable is required")
+            raise ValueError(
+                "GOOGLE_PROJECT_ID environment variable is required.\n"
+                "Please either:\n"
+                "1. Set the environment variable: export GOOGLE_PROJECT_ID=your-project-id\n"
+                "2. Add to .env file: GOOGLE_PROJECT_ID=your-project-id"
+            )
         
         credentials_path = Path(self.GOOGLE_APPLICATION_CREDENTIALS)
         if not credentials_path.exists():
-            raise FileNotFoundError(f"Google credentials file not found: {credentials_path}")
+            raise FileNotFoundError(
+                f"Google credentials file not found: {credentials_path}\n"
+                "Please ensure:\n"
+                "1. The file path is correct\n"
+                "2. The file exists and is readable\n"
+                "3. You have downloaded the service account key from Google Cloud Console"
+            )
         
         return True
     
     @classmethod
     def from_env(cls) -> 'Config':
         """Create configuration from environment variables."""
+        # Ensure .env file is loaded before creating config
+        cls._load_env_file_static()
+        
         config = cls()
         config.validate()
         return config
+    
+    @staticmethod
+    def _load_env_file_static():
+        """Static method to load .env file."""
+        if DOTENV_AVAILABLE:
+            # Look for .env file in current directory and parent directories
+            env_paths = [
+                Path('.env'),
+                Path(__file__).parent.parent.parent / '.env',  # Project root
+                Path.cwd() / '.env'
+            ]
+            
+            for env_path in env_paths:
+                if env_path.exists():
+                    load_dotenv(env_path)
+                    print(f"Loaded environment variables from: {env_path}")
+                    return
+        else:
+            print("Warning: python-dotenv not available. Please install it or set environment variables manually.")

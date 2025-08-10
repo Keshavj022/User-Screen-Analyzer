@@ -236,16 +236,71 @@ class VisionService:
         if not text or not self.translate_client or language == 'en':
             return text, False
         
+        # Normalize language code for translation API
+        normalized_language = self._normalize_language_code(language)
+        if normalized_language == 'en':
+            return text, False
+        
         try:
             translation = self.translate_client.translate(
                 text,
                 target_language='en',
-                source_language=language
+                source_language=normalized_language
             )
             return translation['translatedText'], True
         except Exception as e:
             logger.warning(f"Text translation failed: {e}")
             return text, False
+    
+    def _normalize_language_code(self, language_code: str) -> str:
+        """
+        Normalize language codes for Google Translate API compatibility.
+        
+        Args:
+            language_code: Raw language code from detection
+            
+        Returns:
+            Normalized language code compatible with Translate API
+        """
+        # Handle extended language codes (e.g., hi-Latn -> hi)
+        base_language = language_code.split('-')[0].lower()
+        
+        # Map common language codes
+        language_mapping = {
+            'hi': 'hi',  # Hindi
+            'en': 'en',  # English  
+            'ta': 'ta',  # Tamil
+            'te': 'te',  # Telugu
+            'bn': 'bn',  # Bengali
+            'ur': 'ur',  # Urdu
+            'pa': 'pa',  # Punjabi
+            'gu': 'gu',  # Gujarati
+            'kn': 'kn',  # Kannada
+            'ml': 'ml',  # Malayalam
+            'or': 'or',  # Odia
+            'as': 'as',  # Assamese
+            'mr': 'mr',  # Marathi
+            'sa': 'sa',  # Sanskrit
+            'ne': 'ne',  # Nepali
+            'si': 'si',  # Sinhala
+            'my': 'my',  # Myanmar
+            'th': 'th',  # Thai
+            'vi': 'vi',  # Vietnamese
+            'zh': 'zh',  # Chinese
+            'ja': 'ja',  # Japanese
+            'ko': 'ko',  # Korean
+            'ar': 'ar',  # Arabic
+            'fa': 'fa',  # Persian
+            'tr': 'tr',  # Turkish
+            'ru': 'ru',  # Russian
+            'fr': 'fr',  # French
+            'de': 'de',  # German
+            'es': 'es',  # Spanish
+            'pt': 'pt',  # Portuguese
+            'it': 'it',  # Italian
+        }
+        
+        return language_mapping.get(base_language, base_language)
     
     def _process_labels(self, label_annotations) -> List[Dict]:
         """Process label detection results."""

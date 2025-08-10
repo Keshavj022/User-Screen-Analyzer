@@ -90,16 +90,40 @@ sudo apt install ffmpeg
 ## Configuration
 
 ### 1. Environment Variables
-Create a `.env` file in the project root:
+
+#### Option A: Using .env File (Recommended)
+Create a `.env` file in the project root directory:
 
 ```bash
-# Required: Google Cloud credentials
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
-GOOGLE_PROJECT_ID=your-google-cloud-project-id
+# Copy the example file
+cp .env.example .env
 
-# Required: Google Gemini API key
-GOOGLE_GEMINI_API_KEY=your-gemini-api-key
+# Edit the .env file with your credentials
+GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/your/service-account.json
+GOOGLE_PROJECT_ID=your-google-cloud-project-id
+GOOGLE_GEMINI_API_KEY=your-gemini-api-key-here
 ```
+
+**Important Notes:**
+- Use **absolute paths** for `GOOGLE_APPLICATION_CREDENTIALS`
+- The `.env` file should be in the same directory as `main.py`
+- Ensure `python-dotenv` is installed: `pip install python-dotenv`
+
+#### Option B: System Environment Variables
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS="/absolute/path/to/service-account.json"
+export GOOGLE_PROJECT_ID="your-google-cloud-project-id"
+export GOOGLE_GEMINI_API_KEY="your-gemini-api-key"
+```
+
+#### Troubleshooting Environment Variables
+If you get `GOOGLE_APPLICATION_CREDENTIALS environment variable is required`:
+
+1. **Check .env file location**: Must be in project root (same directory as `main.py`)
+2. **Use absolute paths**: `GOOGLE_APPLICATION_CREDENTIALS=/Users/yourusername/path/to/credentials.json`
+3. **Install python-dotenv**: `pip install python-dotenv`
+4. **Verify file exists**: `ls -la /path/to/your/credentials.json`
+5. **Check file permissions**: `chmod 600 /path/to/credentials.json`
 
 ### 2. Google Cloud Setup
 
@@ -358,6 +382,27 @@ screen_analyzer/
 
 ### Common Issues
 
+#### Environment Variable Errors
+**Error**: `GOOGLE_APPLICATION_CREDENTIALS environment variable is required`
+
+**Solutions**:
+```bash
+# 1. Verify .env file exists and location
+ls -la .env  # Should be in project root
+
+# 2. Check .env file contents
+cat .env  # Should contain your credentials
+
+# 3. Verify absolute paths
+GOOGLE_APPLICATION_CREDENTIALS=/Users/yourusername/Downloads/service-account.json
+
+# 4. Install python-dotenv
+pip install python-dotenv
+
+# 5. Test environment loading
+python -c "from dotenv import load_dotenv; load_dotenv(); import os; print(os.getenv('GOOGLE_APPLICATION_CREDENTIALS'))"
+```
+
 #### Authentication Errors
 ```bash
 # Verify credentials
@@ -366,6 +411,9 @@ gcloud config list
 
 # Test API access
 gcloud services list --enabled
+
+# Verify service account permissions
+gcloud projects get-iam-policy YOUR_PROJECT_ID
 ```
 
 #### Memory Issues
@@ -381,6 +429,14 @@ config.CLEANUP_FRAMES_AFTER_PROCESSING = True
 - Check quotas in Google Cloud Console
 - Implement exponential backoff
 - Use batch processing to reduce calls
+
+#### File Path Issues
+**Error**: `Google credentials file not found`
+
+**Solutions**:
+- Use absolute paths: `/Users/username/path/to/file.json`
+- Verify file exists: `ls -la /path/to/credentials.json`
+- Check file permissions: `chmod 600 /path/to/credentials.json`
 
 ### Logging
 ```python
