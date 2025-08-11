@@ -66,16 +66,88 @@ class Config:
             self.GOOGLE_PROJECT_ID = os.getenv('GOOGLE_PROJECT_ID')
         
         if self.SUPPORTED_LANGUAGES is None:
-            self.SUPPORTED_LANGUAGES = ['hi-IN', 'en-US', 'ta-IN', 'te-IN', 'bn-IN']
+            # Use only language codes actually supported by Google Speech API
+            # Based on the official Google Cloud Speech-to-Text documentation
+            self.SUPPORTED_LANGUAGES = [
+                'en-US',    # English (US) - Primary
+                'hi-IN',    # Hindi (India) - Supported
+                'ta-IN',    # Tamil (India) - Supported  
+                'te-IN',    # Telugu (India) - Supported
+                'kn-IN',    # Kannada (India) - Supported
+                'ml-IN',    # Malayalam (India) - Supported
+                'mr-IN',    # Marathi (India) - Supported
+                'bn-IN',    # Bengali (India) - Supported
+                # Removed unsupported languages: gu-IN, pa-IN, ur-IN
+            ]
         
         if self.CONTENT_CATEGORIES is None:
             self.CONTENT_CATEGORIES = {
-                'educational': ['study', 'tutorial', 'learning', 'knowledge', 'academic'],
-                'entertainment': ['movie', 'music', 'game', 'social', 'video'],
-                'productive': ['work', 'business', 'professional', 'document', 'email'],
-                'social': ['chat', 'message', 'social_media', 'communication'],
-                'news': ['news', 'current_events', 'politics', 'information'],
-                'shopping': ['shopping', 'ecommerce', 'purchase', 'retail'],
+                'social': [
+                    # Social media platforms
+                    'facebook', 'instagram', 'twitter', 'tiktok', 'snapchat', 'linkedin', 'reddit',
+                    'whatsapp', 'telegram', 'discord', 'youtube', 'pinterest', 'tumblr',
+                    # Social interactions
+                    'chat', 'message', 'post', 'comment', 'like', 'share', 'follow', 'friend',
+                    'social', 'media', 'feed', 'story', 'reels', 'shorts', 'live', 'stream'
+                ],
+                'entertainment': [
+                    # Entertainment platforms
+                    'netflix', 'disney', 'hulu', 'amazon prime', 'spotify', 'apple music',
+                    'youtube', 'twitch', 'gaming', 'game', 'movie', 'film', 'series', 'show',
+                    # Entertainment content
+                    'music', 'video', 'song', 'album', 'artist', 'band', 'concert', 'comedy',
+                    'funny', 'meme', 'entertainment', 'play', 'watch', 'listen', 'stream'
+                ],
+                'educational': [
+                    # Educational platforms
+                    'khan academy', 'coursera', 'udemy', 'edx', 'skillshare', 'masterclass',
+                    'duolingo', 'wikipedia', 'google classroom', 'zoom', 'teams',
+                    # Educational content
+                    'study', 'learn', 'tutorial', 'course', 'lesson', 'lecture', 'education',
+                    'knowledge', 'academic', 'university', 'school', 'research', 'book',
+                    'read', 'notes', 'assignment', 'homework', 'exam', 'test', 'quiz'
+                ],
+                'productive': [
+                    # Productivity tools
+                    'microsoft office', 'google docs', 'sheets', 'excel', 'powerpoint', 'word',
+                    'notion', 'trello', 'asana', 'slack', 'zoom', 'teams', 'calendar',
+                    # Work activities
+                    'work', 'business', 'professional', 'office', 'meeting', 'presentation',
+                    'document', 'email', 'project', 'task', 'deadline', 'report', 'analysis',
+                    'data', 'spreadsheet', 'coding', 'programming', 'development'
+                ],
+                'news': [
+                    # News sources
+                    'cnn', 'bbc', 'reuters', 'associated press', 'new york times', 'guardian',
+                    'washington post', 'times of india', 'hindustan times', 'ndtv',
+                    # News content
+                    'news', 'breaking', 'current events', 'politics', 'government', 'election',
+                    'world', 'national', 'local', 'international', 'update', 'report'
+                ],
+                'shopping': [
+                    # Shopping platforms
+                    'amazon', 'flipkart', 'ebay', 'shopify', 'myntra', 'ajio', 'nykaa',
+                    'bigbasket', 'grofers', 'swiggy', 'zomato', 'uber eats',
+                    # Shopping activities
+                    'shopping', 'buy', 'purchase', 'order', 'cart', 'checkout', 'payment',
+                    'delivery', 'ecommerce', 'retail', 'store', 'price', 'deal', 'offer'
+                ],
+                'financial': [
+                    # Financial platforms
+                    'paytm', 'gpay', 'phonepe', 'razorpay', 'banking', 'hdfc', 'sbi', 'icici',
+                    'zerodha', 'groww', 'mutual fund', 'stock', 'investment',
+                    # Financial activities
+                    'bank', 'money', 'payment', 'transfer', 'investment', 'trading', 'finance',
+                    'budget', 'expense', 'income', 'tax', 'insurance', 'loan', 'credit'
+                ],
+                'health': [
+                    'doctor', 'hospital', 'medicine', 'health', 'fitness', 'exercise', 'yoga',
+                    'medical', 'appointment', 'prescription', 'pharmacy', 'wellness'
+                ],
+                'travel': [
+                    'booking', 'hotel', 'flight', 'train', 'travel', 'trip', 'vacation',
+                    'makemytrip', 'ola', 'uber', 'maps', 'navigation', 'location'
+                ],
                 'other': []
             }
         

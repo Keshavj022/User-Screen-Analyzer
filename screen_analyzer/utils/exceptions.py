@@ -4,7 +4,7 @@ Custom exceptions for Screen Analyzer.
 
 
 class ScreenAnalyzerError(Exception):
-    """Base exception for Screen Analyzer errors."""
+    """Base exception for Screen Analyzer application."""
     pass
 
 
@@ -24,7 +24,7 @@ class APIError(ScreenAnalyzerError):
 
 
 class FileFormatError(ScreenAnalyzerError):
-    """Raised when file format is unsupported or invalid."""
+    """Raised when file format is not supported."""
     pass
 
 
@@ -34,10 +34,39 @@ class ResourceLimitError(ScreenAnalyzerError):
 
 
 class AuthenticationError(APIError):
-    """Raised when API authentication fails."""
+    """Raised when authentication fails."""
     pass
 
 
 class QuotaExceededError(APIError):
     """Raised when API quota is exceeded."""
     pass
+
+
+class VisualizationError(ScreenAnalyzerError):
+    """Raised when visualization generation fails."""
+    pass
+
+
+class RetryableError(ScreenAnalyzerError):
+    """Exception for errors that can be retried."""
+    def __init__(self, message: str, retry_after: int = None):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+class ServiceUnavailableError(APIError):
+    """Raised when external service is temporarily unavailable."""
+    pass
+
+
+class NetworkError(APIError):
+    """Raised when network connectivity issues occur."""
+    pass
+
+
+class RateLimitError(APIError):
+    """Raised when rate limits are hit."""
+    def __init__(self, message: str, retry_after: int = None):
+        super().__init__(message)
+        self.retry_after = retry_after

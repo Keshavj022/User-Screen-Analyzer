@@ -64,7 +64,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "screen-analyzer=screen_analyzer.cli:main",
+            "screen-analyzer=main:main",
         ],
     },
     include_package_data=True,

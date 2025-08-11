@@ -13,7 +13,8 @@ from ..core.processor import MediaProcessor
 from ..services.speech_service import SpeechService
 from ..services.vision_service import VisionService
 from ..services.gemini_service import GeminiService
-from ..utils.exceptions import ScreenAnalyzerError, MediaProcessingError, APIError
+from ..services.visualization_service import VisualizationService
+from ..utils.exceptions import ScreenAnalyzerError, MediaProcessingError, APIError, VisualizationError
 from ..utils.logger import logger
 
 
@@ -31,6 +32,7 @@ class ScreenAnalyzer:
         self.speech_service = None
         self.vision_service = None
         self.gemini_service = None
+        self.visualization_service = None
         
         self._initialize_services()
         
@@ -55,6 +57,12 @@ class ScreenAnalyzer:
             logger.info("Gemini service initialized")
         except Exception as e:
             logger.warning(f"Gemini service initialization failed: {e}")
+        
+        try:
+            self.visualization_service = VisualizationService(self.config)
+            logger.info("Visualization service initialized")
+        except Exception as e:
+            logger.warning(f"Visualization service initialization failed: {e}")
     
     def analyze_video(self, video_path: Union[str, Path]) -> Dict:
         """
@@ -107,6 +115,10 @@ class ScreenAnalyzer:
             logger.info("Step 7: Creating comprehensive report")
             report_paths = self._generate_reports(insights, timeline_data, video_info, audio_info)
             
+            # Step 8: Generate visualizations
+            logger.info("Step 8: Generating visualizations")
+            visualization_paths = self._generate_visualizations(visual_results, timeline_data, video_info, audio_info)
+            
             # Compile final results
             results = {
                 'analysis_metadata': {
@@ -126,7 +138,7 @@ class ScreenAnalyzer:
                 },
                 'timeline': timeline_data,
                 'insights': insights,
-                'output_files': report_paths,
+                'output_files': {**report_paths, **visualization_paths},
                 'statistics': self._calculate_statistics(timeline_data, audio_info, visual_results)
             }
             
@@ -368,6 +380,54 @@ class ScreenAnalyzer:
             'text_report': str(text_path)
         }
     
+    def _generate_visualizations(self, visual_results: List[Dict], timeline_data: List[Dict], video_info: Dict, audio_info: Optional[Dict]) -> Dict:
+        """Generate and save analysis visualizations."""
+        if not self.visualization_service:
+            logger.warning("Visualization service not available, skipping visualization generation")
+            return {}
+        
+        try:
+            # Prepare data for visualization
+            viz_data = {
+                'timeline': timeline_data,
+                'visual_analysis': {
+                    'total_frames': len(timeline_data),
+                    'frames_with_text': len([r for r in timeline_data if r.get('extracted_text')]),
+                    'primary_language': self._determine_primary_language(visual_results),
+                    'content_categories': self._analyze_content_categories(timeline_data)
+                },
+                'video_info': video_info,
+                'audio_analysis': audio_info,
+                'insights': {
+                    'patterns': {},
+                    'summary': {
+                        'summary': {
+                            'total_duration': video_info.get('duration_formatted', 'Unknown'),
+                            'primary_activity': 'unknown',
+                            'productivity_score': 0.5,
+                            'focus_score': 0.5
+                        },
+                        'highlights': [],
+                        'trends': {'increasing_activities': [], 'decreasing_activities': []},
+                        'suggestions': []
+                    },
+                    'recommendations': [],
+                    'key_findings': []
+                }
+            }
+            
+            # Generate visualizations
+            visualization_paths = self.visualization_service.generate_analysis_visualizations(
+                viz_data, self.config.OUTPUT_DIR
+            )
+            
+            logger.info(f"Visualizations generated: {len(visualization_paths)} charts")
+            return visualization_paths
+            
+        except Exception as e:
+            logger.error(f"Visualization generation failed: {e}")
+            return {}
+    
     def _generate_basic_text_report(self, data: Dict) -> str:
         """Generate basic text report."""
         video_info = data['video_info']
@@ -396,6 +456,13 @@ Total Frames Analyzed: {len(data.get('timeline_summary', {}).get('entries', []))
         report += "\n=== RECOMMENDATIONS ===\n"
         for rec in insights.get('recommendations', []):
             report += f"- {rec}\n"
+        
+        # Add visualization information if available
+        if 'output_files' in data:
+            report += "\n=== GENERATED VISUALIZATIONS ===\n"
+            for file_type, file_path in data['output_files'].items():
+                if 'chart' in file_type.lower() or 'dashboard' in file_type.lower():
+                    report += f"- {file_type}: {file_path}\n"
         
         return report
     
@@ -521,5 +588,6 @@ Total Frames Analyzed: {len(data.get('timeline_summary', {}).get('entries', []))
             'speech_service': self.speech_service is not None,
             'vision_service': self.vision_service is not None,
             'gemini_service': self.gemini_service is not None,
+            'visualization_service': self.visualization_service is not None,
             'media_processor': self.media_processor is not None
         }
